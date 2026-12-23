@@ -9,7 +9,8 @@ interface GenerateResponse {
 export default function App() {
   const [shopName, setShopName] = useState("");
   const [shopType, setShopType] = useState("");
-  const [review, setReview] = useState("");
+  const [experienceNotes, setExperienceNotes] = useState("");
+  const [review, setReview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -25,7 +26,7 @@ export default function App() {
     }
     setLoading(true);
     setError("");
-    setReview("");
+    setReview(null);
     setCopied(false);
 
     try {
@@ -35,6 +36,7 @@ export default function App() {
         body: JSON.stringify({
           shopName: shopName.trim(),
           shopType: shopType.trim() || undefined,
+          experienceNotes: experienceNotes.trim() || undefined,
         }),
       });
 
@@ -47,7 +49,7 @@ export default function App() {
         throw new Error(msg);
       }
 
-      setReview(data.review || "");
+      setReview(data.review || null);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -68,7 +70,7 @@ export default function App() {
   };
 
   const handleCopy = async () => {
-    if (!review) return;
+    if (!review?.trim()) return;
     try {
       await navigator.clipboard.writeText(review);
       setCopied(true);
@@ -104,7 +106,7 @@ export default function App() {
           <h1>
             AI 探店<em>点评</em>生成器
           </h1>
-          <p>输入店铺信息，一键生成地道的探店点评</p>
+          <p>把实际体验整理成可编辑的点评草稿</p>
         </header>
 
         {/* Form */}
@@ -145,6 +147,19 @@ export default function App() {
             />
           </label>
 
+          <label className="field">
+            <span className="label">实际体验（可选）</span>
+            <textarea
+              className="input experience-input"
+              placeholder="点了什么？哪样最喜欢？有介意的地方也可以写。"
+              value={experienceNotes}
+              maxLength={1000}
+              rows={3}
+              onChange={(e) => setExperienceNotes(e.target.value)}
+            />
+            <span className="field-hint">素材够时写 100–120 字，留空会生成待补充的草稿。</span>
+          </label>
+
           <button
             className="btn primary"
             type="submit"
@@ -171,17 +186,31 @@ export default function App() {
         </form>
 
         {/* Result */}
-        {review && (
+        {review !== null && (
           <section className="result">
             <div className="result-head">
-              <span className="result-title">
-                生成结果 <em className="tag-new">NEW</em>
-              </span>
-              <button className="btn ghost" type="button" onClick={handleCopy}>
+              <label className="result-title" htmlFor="review-draft">
+                点评草稿（可编辑）
+              </label>
+              <button
+                className="btn ghost"
+                type="button"
+                onClick={handleCopy}
+                disabled={!review.trim()}
+              >
                 {copied ? "✓ 已复制" : "复制"}
               </button>
             </div>
-            <div className="review-text">{review}</div>
+            <textarea
+              id="review-draft"
+              className="input review-text"
+              value={review}
+              rows={5}
+              onChange={(e) => {
+                setReview(e.target.value);
+                setCopied(false);
+              }}
+            />
           </section>
         )}
       </main>
