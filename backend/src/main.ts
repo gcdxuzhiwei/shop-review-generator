@@ -23,13 +23,13 @@ async function bootstrap() {
     }),
   );
 
-  app.setGlobalPrefix("dp/api");
+  app.setGlobalPrefix("api");
 
   const port = 10483;
 
   await app.listen(port);
   // eslint-disable-next-line no-console
-  console.log(`🚀 后端已启动: http://localhost:${port}/dp/api`);
+  console.log(`🚀 后端已启动: http://localhost:${port}/api`);
 }
 
 bootstrap();

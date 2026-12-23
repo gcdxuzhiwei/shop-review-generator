@@ -47,10 +47,9 @@ export default defineConfig({
     },
   },
   server: {
-    base: "/dp",
     port: 10482,
     proxy: {
-      "/dp/api": {
+      "/api": {
         target: "http://localhost:10483",
         changeOrigin: true,
       },

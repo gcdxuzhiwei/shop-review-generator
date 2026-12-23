@@ -22,7 +22,7 @@ services:
     depends_on:
       - backend
     ports:
-      - "10482:80"
+      - "10484:80"
     networks:
       - shop-review-net
 
