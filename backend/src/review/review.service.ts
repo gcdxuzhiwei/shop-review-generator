@@ -5,7 +5,8 @@ import { GenerateReviewDto } from "./dto/generate-review.dto";
 import { REVIEW_SYSTEM_PROMPT } from "./prompt";
 
 interface DeepSeekChatResponse {
-  choices: Array<{
+  error?: { message?: string };
+  choices?: Array<{
     message: {
       role: string;
       content: string;
@@ -20,16 +21,9 @@ export class ReviewService {
   constructor(private readonly config: ConfigService) {}
 
   async generate(dto: GenerateReviewDto): Promise<{ review: string }> {
-    const experienceNotes = dto.experienceNotes?.trim();
-    if (!experienceNotes) {
-      return {
-        review: `${dto.shopName.trim()}\n\n【补充这次点了什么或体验了什么】\n【补充印象最深的一点】`,
-      };
-    }
-
     const apiKey = this.config.get<string>("DEEPSEEK_API_KEY");
     const baseUrl = "https://api.deepseek.com/v1";
-    const model = "deepseek-v4-flash";
+    const model = "deepseek-flash";
 
     if (!apiKey || apiKey.startsWith("sk-your-")) {
       throw new HttpException(
@@ -45,7 +39,7 @@ export class ReviewService {
         content: JSON.stringify({
           店铺名称: dto.shopName.trim(),
           店铺类型: dto.shopType?.trim() || undefined,
-          本次体验笔记: experienceNotes,
+          本次体验笔记: dto.experienceNotes?.trim() || undefined,
         }),
       },
     ];
@@ -56,6 +50,8 @@ export class ReviewService {
         {
           model,
           messages,
+          thinking: { type: "disabled" },
+          tools: [{ type: "deepseek_web_search" }],
         },
         {
           headers: {
@@ -69,7 +65,7 @@ export class ReviewService {
       const content = data?.choices?.[0]?.message?.content?.trim();
       if (!content) {
         throw new HttpException(
-          "AI 未返回有效内容，请稍后重试",
+          data?.error?.message || "AI 未返回有效内容，请稍后重试",
           HttpStatus.BAD_GATEWAY,
         );
       }

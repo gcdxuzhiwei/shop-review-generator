@@ -10,7 +10,7 @@ export default function App() {
   const [shopName, setShopName] = useState("");
   const [shopType, setShopType] = useState("");
   const [experienceNotes, setExperienceNotes] = useState("");
-  const [review, setReview] = useState<string | null>(null);
+  const [review, setReview] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -26,7 +26,7 @@ export default function App() {
     }
     setLoading(true);
     setError("");
-    setReview(null);
+    setReview("");
     setCopied(false);
 
     try {
@@ -49,7 +49,7 @@ export default function App() {
         throw new Error(msg);
       }
 
-      setReview(data.review || null);
+      setReview(data.review || "");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -70,7 +70,7 @@ export default function App() {
   };
 
   const handleCopy = async () => {
-    if (!review?.trim()) return;
+    if (!review) return;
     try {
       await navigator.clipboard.writeText(review);
       setCopied(true);
@@ -106,7 +106,7 @@ export default function App() {
           <h1>
             AI 探店<em>点评</em>生成器
           </h1>
-          <p>把实际体验整理成可编辑的点评草稿</p>
+          <p>输入店铺名称，联网生成点评</p>
         </header>
 
         {/* Form */}
@@ -157,7 +157,6 @@ export default function App() {
               rows={3}
               onChange={(e) => setExperienceNotes(e.target.value)}
             />
-            <span className="field-hint">素材够时写 100–120 字，留空会生成待补充的草稿。</span>
           </label>
 
           <button
@@ -186,31 +185,15 @@ export default function App() {
         </form>
 
         {/* Result */}
-        {review !== null && (
+        {review && (
           <section className="result">
             <div className="result-head">
-              <label className="result-title" htmlFor="review-draft">
-                点评草稿（可编辑）
-              </label>
-              <button
-                className="btn ghost"
-                type="button"
-                onClick={handleCopy}
-                disabled={!review.trim()}
-              >
+              <span className="result-title">生成结果</span>
+              <button className="btn ghost" type="button" onClick={handleCopy}>
                 {copied ? "✓ 已复制" : "复制"}
               </button>
             </div>
-            <textarea
-              id="review-draft"
-              className="input review-text"
-              value={review}
-              rows={5}
-              onChange={(e) => {
-                setReview(e.target.value);
-                setCopied(false);
-              }}
-            />
+            <div className="review-text">{review}</div>
           </section>
         )}
       </main>
